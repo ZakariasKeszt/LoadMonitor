@@ -4,7 +4,7 @@ using OrchardCore.Modules.Manifest;
     Name = "LoadMonitor.Core",
     Author = "Zakarias Keszthelyi",
     Version = "0.0.1",
-    Description = "LoadMonitor.Core",
+    Description = "Asset load monitoring: asset type, replayed load profiles, category filter and operator role.",
     Category = "Content Management",
-    Dependencies = new[] { "OrchardCore.Taxonomies", "OrchardCore.Users", "OrchardCore.Roles", "OrchardCore.Recipes" }
+    Dependencies = new[] { "OrchardCore.Contents", "OrchardCore.Title", "OrchardCore.Taxonomies", "OrchardCore.Users", "OrchardCore.Roles", "OrchardCore.Recipes" }
 )]

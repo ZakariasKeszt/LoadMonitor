@@ -35,11 +35,6 @@ public sealed class Migrations(
             .WithPart("TitlePart", part => part.WithPosition("0"))
             .WithPart(nameof(AssetPart), part => part.WithPosition("1")));
 
-        return 1;
-    }
-
-    public async Task<int> UpdateFrom1Async()
-    {
         await SchemaBuilder.CreateMapIndexTableAsync<LoadSampleIndex>(table => table
             .Column<string>(nameof(LoadSampleIndex.Profile), column => column.WithLength(64))
             .Column<int>(nameof(LoadSampleIndex.Sequence))
@@ -51,17 +46,8 @@ public sealed class Migrations(
                 nameof(LoadSampleIndex.Profile),
                 nameof(LoadSampleIndex.Sequence)));
 
-        return 2;
-    }
-
-    public async Task<int> UpdateFrom2Async()
-    {
         await loadProfileImporter.ImportAllAsync();
-        return 3;
-    }
 
-    public async Task<int> UpdateFrom3Async()
-    {
         await contentDefinitionManager.AlterTypeDefinitionAsync("Category", type => type
             .DisplayedAs("Category")
             .WithPart("TitlePart", part => part.WithPosition("0")));
@@ -99,11 +85,6 @@ public sealed class Migrations(
                     Required = true,
                 })));
 
-        return 4;
-    }
-
-    public async Task<int> UpdateFrom4Async()
-    {
         var site = await siteService.LoadSiteSettingsAsync();
         site.HomeRoute = new RouteValueDictionary
         {
@@ -113,15 +94,11 @@ public sealed class Migrations(
         };
         await siteService.UpdateSiteSettingsAsync(site);
 
-        return 5;
-    }
-
-    public async Task<int> UpdateFrom5Async()
-    {
         await contentDefinitionManager.AlterTypeDefinitionAsync("Asset", type => type.Securable());
 
         await recipeMigrator.ExecuteAsync("operator.recipe.json", this);
 
-        return 6;
+        return 1;
     }
+
 }

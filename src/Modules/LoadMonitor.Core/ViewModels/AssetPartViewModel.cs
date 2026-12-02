@@ -11,7 +11,7 @@ public class AssetPartViewModel
     [BindNever]
     public double? CurrentPowerW { get; set; }
 
-    public double? LoadPercent => CurrentPowerW is double power && RatedPowerKw > 0 ? power / (RatedPowerKw * 1000) * 100 : 0;
+    public double? LoadPercent => CurrentPowerW is double power && RatedPowerKw > 0 ? power / (RatedPowerKw * 1000) * 100 : null;
 
     public string LoadProfile { get; set; } = "";
 
