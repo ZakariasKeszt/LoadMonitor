@@ -6,5 +6,5 @@ using OrchardCore.Modules.Manifest;
     Version = "0.0.1",
     Description = "LoadMonitor.Core",
     Category = "Content Management",
-    Dependencies = new[] { "OrchardCore.Taxonomies" }
+    Dependencies = new[] { "OrchardCore.Taxonomies", "OrchardCore.Users", "OrchardCore.Roles", "OrchardCore.Recipes" }
 )]

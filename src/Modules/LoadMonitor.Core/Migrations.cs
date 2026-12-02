@@ -1,42 +1,43 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using LoadMonitor.Core.Index;
 using LoadMonitor.Core.Models;
+using LoadMonitor.Core.Services;
+using Microsoft.AspNetCore.Routing;
+using OrchardCore.ContentManagement;
 using OrchardCore.ContentManagement.Metadata;
 using OrchardCore.ContentManagement.Metadata.Settings;
 using OrchardCore.Data.Migration;
-using LoadMonitor.Core.Index;
-using LoadMonitor.Core.Services;
-using YesSql.Sql;
-using OrchardCore.ContentManagement;
+using OrchardCore.Recipes.Services;
+using OrchardCore.Settings;
 using OrchardCore.Taxonomies.Models;
 using OrchardCore.Taxonomies.Settings;
 using OrchardCore.Title.Models;
-using Microsoft.AspNetCore.Routing;
-using OrchardCore.Settings;
+using YesSql.Sql;
 
 namespace LoadMonitor.Core;
 
-/*
-Structure from https://github.com/OrchardCMS/OrchardCore/blob/a8de5f7dee89b7f7123adeb1768088e6aacb7a5a/src/OrchardCore.Modules/OrchardCore.Demo/Migrations.cs.
-Data migrations can be used to alter content type definitions. (Adding new types, parts and fields)
-Methods return an int higher from the last run.
- 
-*/
-
-public sealed class Migrations(IContentDefinitionManager contentDefinitionManager, LoadProfileImporter loadProfileImporter, IContentManager contentManager, ISiteService siteService) : DataMigration
+public sealed class Migrations(
+    IContentDefinitionManager contentDefinitionManager,
+    LoadProfileImporter loadProfileImporter,
+    IContentManager contentManager,
+    ISiteService siteService,
+    IRecipeMigrator recipeMigrator) : DataMigration
 {
     public async Task<int> CreateAsync()
     {
         await contentDefinitionManager.AlterPartDefinitionAsync(nameof(AssetPart), part => part
             .WithDisplayName("Asset Part"));
-        //creating the Asset type with TitlePart and AssetPart content parts
-        await contentDefinitionManager.AlterTypeDefinitionAsync("Asset", type => type.DisplayedAs("Asset").Creatable().Listable().Draftable()
+
+        await contentDefinitionManager.AlterTypeDefinitionAsync("Asset", type => type
+            .DisplayedAs("Asset")
+            .Creatable()
+            .Listable()
+            .Draftable()
             .WithPart("TitlePart", part => part.WithPosition("0"))
             .WithPart(nameof(AssetPart), part => part.WithPosition("1")));
 
         return 1;
     }
+
     public async Task<int> UpdateFrom1Async()
     {
         await SchemaBuilder.CreateMapIndexTableAsync<LoadSampleIndex>(table => table
@@ -52,24 +53,23 @@ public sealed class Migrations(IContentDefinitionManager contentDefinitionManage
 
         return 2;
     }
+
     public async Task<int> UpdateFrom2Async()
     {
         await loadProfileImporter.ImportAllAsync();
         return 3;
     }
+
     public async Task<int> UpdateFrom3Async()
     {
-        // Term content type: every category is a small "Category" content item with a title.
         await contentDefinitionManager.AlterTypeDefinitionAsync("Category", type => type
             .DisplayedAs("Category")
             .WithPart("TitlePart", part => part.WithPosition("0")));
 
-        // The taxonomy is a content item that holds the list of terms.
         var taxonomy = await contentManager.NewAsync("Taxonomy");
         taxonomy.DisplayText = "Asset categories";
         taxonomy.Alter<TitlePart>(part => part.Title = "Asset categories");
 
-        // Build the terms, each one pointing back to its taxonomy.
         var terms = new List<ContentItem>();
         foreach (var name in new[] { "Pump", "Motor" })
         {
@@ -88,7 +88,6 @@ public sealed class Migrations(IContentDefinitionManager contentDefinitionManage
 
         await contentManager.CreateAsync(taxonomy, VersionOptions.Published);
 
-        // Category field on AssetPart: exactly one term, required, from this taxonomy.
         await contentDefinitionManager.AlterPartDefinitionAsync(nameof(AssetPart), part => part
             .WithField("Category", field => field
                 .OfType("TaxonomyField")
@@ -102,17 +101,27 @@ public sealed class Migrations(IContentDefinitionManager contentDefinitionManage
 
         return 4;
     }
+
     public async Task<int> UpdateFrom4Async()
     {
         var site = await siteService.LoadSiteSettingsAsync();
         site.HomeRoute = new RouteValueDictionary
-    {
-        { "Area", "LoadMonitor.Core" },
-        { "Controller", "Home" },
-        { "Action", "Index" },
-    };
+        {
+            { "Area", "LoadMonitor.Core" },
+            { "Controller", "Home" },
+            { "Action", "Index" },
+        };
         await siteService.UpdateSiteSettingsAsync(site);
 
         return 5;
+    }
+
+    public async Task<int> UpdateFrom5Async()
+    {
+        await contentDefinitionManager.AlterTypeDefinitionAsync("Asset", type => type.Securable());
+
+        await recipeMigrator.ExecuteAsync("operator.recipe.json", this);
+
+        return 6;
     }
 }

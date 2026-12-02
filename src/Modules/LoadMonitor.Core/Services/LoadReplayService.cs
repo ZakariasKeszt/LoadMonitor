@@ -4,7 +4,6 @@ using YesSql;
 
 namespace LoadMonitor.Core.Services;
 
-// Replays data from AI training data for reference, like it's a real time measurement, interface needed for real time measurement
 public sealed class LoadReplayService(ISession session, IClock clock)
 {
     public const int StepSeconds = 2;
@@ -13,7 +12,8 @@ public sealed class LoadReplayService(ISession session, IClock clock)
     {
         var firstSamples = await session.QueryIndex<LoadSampleIndex>(x => x.Sequence == 0).ListAsync();
         return firstSamples.Select(x => x.Profile).Distinct().OrderBy(x => x).ToList();
-    }    
+    }
+
     public async Task<IReadOnlyList<double>> GetRecentAsync(string profile, string assetId, int count)
     {
         var samples = (await session.QueryIndex<LoadSampleIndex>(x => x.Profile == profile)

@@ -4,7 +4,6 @@ using YesSql;
 
 namespace LoadMonitor.Core.Services;
 
-// Reads CSV load profiles and stores every row as a LoadSample document.
 public sealed class LoadProfileImporter(ISession session)
 {
     private const string TimestampFormat = "yyyy.MM.dd H:mm";
@@ -18,7 +17,7 @@ public sealed class LoadProfileImporter(ISession session)
         foreach (var resourceName in resourceNames)
         {
             var withoutExtension = resourceName[..^".csv".Length];
-            var profile = withoutExtension[(withoutExtension.LastIndexOfAny(['.', '/', '\\', '>']) + 1)..]; 
+            var profile = withoutExtension[(withoutExtension.LastIndexOfAny(['.', '/', '\\', '>']) + 1)..];
 
             await using var stream = assembly.GetManifestResourceStream(resourceName)!;
             using var reader = new StreamReader(stream);

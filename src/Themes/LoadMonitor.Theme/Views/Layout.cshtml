@@ -1,0 +1,49 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@RenderTitleSegments(Site.SiteName, "before")</title>
+
+    <resources type="Meta" />
+    <style asp-src="~/LoadMonitor.Theme/css/site.css"></style>
+    <resources type="HeadLink" />
+    <resources type="Stylesheet" />
+    <resources type="HeadScript" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="~/">@Site.SiteName</a>
+            <nav class="main-nav">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a href="~/">Assets</a>
+                    <a href="~/Admin">Admin</a>
+                    <span class="user-name">@User.Identity.Name</span>
+                    <form asp-area="OrchardCore.Users" asp-controller="Account" asp-action="LogOff" method="post" class="logout-form">
+                        <button type="submit">Log out</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-area="OrchardCore.Users" asp-controller="Account" asp-action="Login">Log in</a>
+                }
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        @await RenderBodyAsync()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            @await RenderSectionAsync("Footer", required: false)
+            <p>LoadMonitor &middot; replayed load profiles</p>
+        </div>
+    </footer>
+
+    <resources type="FootScript" />
+</body>
+</html>

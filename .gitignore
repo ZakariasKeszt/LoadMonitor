@@ -185,5 +185,7 @@ node_modules/
 **/wwwroot/*
 !**/wwwroot/favicon.ico
 !**/wwwroot/.placeholder
+!src/Themes/*/wwwroot/*
+!src/Modules/*/wwwroot/*
 
 src/*.Web/Localization

@@ -1,21 +1,18 @@
 ﻿using LoadMonitor.Core.Models;
+using LoadMonitor.Core.Services;
 using LoadMonitor.Core.ViewModels;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using OrchardCore.ContentManagement.Display.ContentDisplay;
 using OrchardCore.ContentManagement.Display.Models;
 using OrchardCore.DisplayManagement.Views;
-using LoadMonitor.Core.Services;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using OrchardCore.Modules;
 
 namespace LoadMonitor.Core.Drivers;
 
-/*
-    Display driver for the custom contents form submission 
-*/
-
 public sealed class AssetPartDisplayDriver(LoadReplayService replayService, IClock clock) : ContentPartDisplayDriver<AssetPart>
 {
     private const int ChartSamples = 60;
+
     public override IDisplayResult Display(AssetPart part, BuildPartDisplayContext context)
     {
         var details = Initialize<AssetPartViewModel>(GetDisplayShapeType(context), async model =>
@@ -71,7 +68,7 @@ public sealed class AssetPartDisplayDriver(LoadReplayService replayService, IClo
 
         if (model.RatedPowerKw <= 0)
         {
-            context.Updater.ModelState.AddModelError($"{Prefix}.{nameof(model.RatedPowerKw)}","Rated power must be greater than zero.");
+            context.Updater.ModelState.AddModelError($"{Prefix}.{nameof(model.RatedPowerKw)}", "Rated power must be greater than zero.");
         }
 
         part.RatedPowerKw = model.RatedPowerKw;

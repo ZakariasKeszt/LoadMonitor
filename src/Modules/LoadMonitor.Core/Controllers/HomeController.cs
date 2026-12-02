@@ -1,6 +1,7 @@
 using LoadMonitor.Core.Models;
 using LoadMonitor.Core.Services;
 using LoadMonitor.Core.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OrchardCore.ContentManagement;
 using OrchardCore.ContentManagement.Metadata;
@@ -17,22 +18,25 @@ public sealed class HomeController(
     ISession session,
     IContentManager contentManager,
     IContentDefinitionManager contentDefinitionManager,
-    LoadReplayService replayService) : Controller
+    LoadReplayService replayService,
+    IAuthorizationService authorizationService) : Controller
 {
     private const string CategoryFieldName = "Category";
 
     public async Task<IActionResult> Index(string? category)
     {
-        // Category terms: term content item id -> name 
+        if (!await authorizationService.AuthorizeAsync(User, AssetPermissions.ViewAssets))
+        {
+            return User.Identity?.IsAuthenticated == true ? Forbid() : Challenge();
+        }
+
         var terms = await GetCategoryTermsAsync();
 
-        // Find the id of the selected category, if the name is valid.
         var selectedTermId = terms
             .Where(term => string.Equals(term.Value, category, StringComparison.OrdinalIgnoreCase))
             .Select(term => term.Key)
             .FirstOrDefault();
 
-        // Filtering based on the slected term id
         var assets = selectedTermId is null
             ? await session.Query<ContentItem, ContentItemIndex>(x =>
                     x.ContentType == "Asset" && x.Published)
@@ -72,7 +76,6 @@ public sealed class HomeController(
         });
     }
 
-    // Reads the taxonomy linked to the Category field and returns thefound terms
     private async Task<Dictionary<string, string>> GetCategoryTermsAsync()
     {
         var partDefinition = await contentDefinitionManager.GetPartDefinitionAsync(nameof(AssetPart));

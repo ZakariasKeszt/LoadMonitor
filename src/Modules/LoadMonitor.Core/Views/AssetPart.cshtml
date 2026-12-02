@@ -3,7 +3,7 @@
 <p>Rated power: @Model.RatedPowerKw kW</p>
 @if (Model.CurrentPowerW is double power)
 {
-    <p>Current power: @power.ToString("0") W (@Model.LoadPercent?.ToString("0.0")% load)</p>
+    <p>Current power: @power.ToString("0") W <span class="load-badge load-@Model.LoadLevel">@Model.LoadPercent?.ToString("0.0")%</span></p>
 }
 else
 {

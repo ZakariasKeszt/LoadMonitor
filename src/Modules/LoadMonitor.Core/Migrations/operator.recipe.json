@@ -1,0 +1,36 @@
+{
+  "name": "LoadMonitor.Operator",
+  "displayName": "LoadMonitor operator role",
+  "description": "Creates the Operator role and makes the site login-only.",
+  "author": "Zakarias Keszthelyi",
+  "website": "",
+  "version": "1.0",
+  "issetuprecipe": false,
+  "categories": [],
+  "tags": [],
+  "steps": [
+    {
+      "name": "Roles",
+      "Roles": [
+        {
+          "Name": "Operator",
+          "Description": "Can view, create and edit assets, but not delete them.",
+          "Permissions": [
+            "AccessAdminPanel",
+            "ViewAssets",
+            "ListContent",
+            "View_Asset",
+            "Preview_Asset",
+            "Edit_Asset",
+            "Publish_Asset"
+          ]
+        },
+        {
+          "Name": "Anonymous",
+          "Description": "Visitors who are not logged in. No permissions: the site requires login.",
+          "Permissions": []
+        }
+      ]
+    }
+  ]
+}

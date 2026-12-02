@@ -15,6 +15,13 @@ public class AssetCardViewModel
     public double RatedPowerKw { get; set; }
     public double? CurrentPowerW { get; set; }
 
-    public double? LoadPercent =>
-        CurrentPowerW is double power && RatedPowerKw > 0 ? power / (RatedPowerKw * 1000) * 100 : null;
+    public double? LoadPercent => CurrentPowerW is double power && RatedPowerKw > 0 ? power / (RatedPowerKw * 1000) * 100 : null;
+
+    public string LoadLevel => LoadPercent switch
+    {
+        null => "none",
+        > 100 => "over",
+        >= 80 => "high",
+        _ => "normal",
+    };
 }
